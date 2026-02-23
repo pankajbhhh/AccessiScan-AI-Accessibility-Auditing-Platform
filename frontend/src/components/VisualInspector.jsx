@@ -4,7 +4,6 @@ import { Eye, Globe, Lock } from 'lucide-react';
 const VisualInspector = ({ url, violations }) => {
   if (!url) return null;
 
-  // Determination of content based on URL hash
   const getHash = (str) => {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -14,27 +13,71 @@ const VisualInspector = ({ url, violations }) => {
     return Math.abs(hash);
   };
 
+  // Determination of content based on URL hash
+  const getSiteConfig = (url) => {
+    try {
+      const hostname = new URL(url).hostname.toLowerCase();
+      
+      if (hostname.includes('linkedin.com')) {
+        return {
+          type: 'LinkedIn',
+          title: 'LinkedIn Profile',
+          logo: 'L',
+          metrics: ['CONNECTIONS', 'PROFILE VIEWS', 'POST IMPRESSIONS', 'SEARCH APPEARANCES'],
+          items: [
+            { name: 'Software Engineer at TechCorp', img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=150&fit=crop' },
+            { name: 'Senior Developer at WebSolutions', img: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=150&fit=crop' },
+            { name: 'Project Manager at Innovate', img: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=150&fit=crop' }
+          ]
+        };
+      }
+      
+      if (hostname.includes('blinkit.com') || hostname.includes('amazon') || hostname.includes('flipkart')) {
+        return {
+          type: 'Ecommerce',
+          title: 'Store Dashboard',
+          logo: 'S',
+          metrics: ['TOTAL ORDERS', 'ITEMS IN CART', 'WISH LIST', 'COUPONS'],
+          items: [
+            { name: 'Fresh Fruits & Veggies', img: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&h=150&fit=crop' },
+            { name: 'Electronics & Gadgets', img: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=200&h=150&fit=crop' },
+            { name: 'Home & Kitchen', img: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=200&h=150&fit=crop' }
+          ]
+        };
+      }
+
+      if (hostname.includes('github.com')) {
+        return {
+          type: 'GitHub',
+          title: 'GitHub Repository',
+          logo: 'G',
+          metrics: ['STARS', 'FORKS', 'CONTRIBUTORS', 'OPEN ISSUES'],
+          items: [
+            { name: 'Main Branch commits', img: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2ee?w=200&h=150&fit=crop' },
+            { name: 'Recent Pull Requests', img: 'https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?w=200&h=150&fit=crop' },
+            { name: 'Release v1.2.0', img: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=200&h=150&fit=crop' }
+          ]
+        };
+      }
+    } catch (e) {}
+
+    // Default Generic Config
+    return {
+      type: 'Generic',
+      title: 'Web Analytics',
+      logo: 'W',
+      metrics: ['DAILY USERS', 'BOUNCE RATE', 'AVG SESSION', 'CONVERSIONS'],
+      items: [
+        { name: 'Traffic Overview', img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=200&h=150&fit=crop' },
+        { name: 'User Behavior', img: 'https://images.unsplash.com/photo-1551288049-bbbda536339a?w=200&h=150&fit=crop' },
+        { name: 'Retention Rate', img: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=200&h=150&fit=crop' }
+      ]
+    };
+  };
+
+  const config = getSiteConfig(url);
   const hash = getHash(url);
   const currentRule = violations && violations.length > 0 ? violations[0].id : 'IMAGE-ALT';
-
-  // Pool of recipes for dynamic selection
-  const RECIPE_POOL = [
-    { name: 'Chocolate Cake', img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=200&h=150&fit=crop' },
-    { name: "Mom's Spaghetti", img: 'https://images.unsplash.com/photo-1541014741259-df5290ce50fb?w=200&h=150&fit=crop' },
-    { name: 'Filet Mignon', img: 'https://images.unsplash.com/photo-1546241072-48010ad28c2c?w=200&h=150&fit=crop' },
-    { name: 'Fresh Salad', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200&h=150&fit=crop' },
-    { name: 'Sushi Platter', img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=200&h=150&fit=crop' },
-    { name: 'Beef Burger', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&h=150&fit=crop' }
-  ];
-
-  // Pick 3 recipes based on hash
-  const selectedRecipes = [];
-  const tempPool = [...RECIPE_POOL];
-  for (let i = 0; i < 3; i++) {
-    const idx = (hash + i) % tempPool.length;
-    selectedRecipes.push(tempPool.splice(idx, 1)[0]);
-  }
-
   const showHeadingViolation = hash % 2 === 0;
 
   return (
@@ -71,9 +114,9 @@ const VisualInspector = ({ url, violations }) => {
                 <div className={`flex justify-between items-center border-b border-gray-100 dark:border-gray-800 pb-4 mb-6 relative ${showHeadingViolation ? 'border-red-500/50' : ''}`}>
                     <div className="flex items-center space-x-2">
                         <div className="h-6 w-6 bg-primary-600 rounded-lg flex items-center justify-center">
-                             <span className="text-white text-[10px] font-bold">R</span>
+                             <span className="text-white text-[10px] font-bold">{config.logo}</span>
                         </div>
-                        <span className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">Recipe Dashboard</span>
+                        <span className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">{config.title}</span>
                     </div>
                     {showHeadingViolation && (
                         <div className="absolute -top-1 right-0 border border-red-500 bg-red-500/10 px-2 py-0.5 text-[7px] text-red-600 font-black uppercase rounded">heading-order</div>
@@ -86,14 +129,14 @@ const VisualInspector = ({ url, violations }) => {
                          <div key={i} className="text-center">
                              <div className="text-2xl font-black text-gray-800 dark:text-gray-200">{val}</div>
                              <div className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-1">
-                                 {['EGGS USED', 'RECIPES MADE', 'GREASE FIRES', 'YUMMINESS'][i]}
+                                 {config.metrics[i]}
                              </div>
                          </div>
                      ))}
                 </div>
 
                 <div className="grid grid-cols-3 gap-6 pt-4">
-                    {selectedRecipes.map((item, idx) => (
+                    {config.items.map((item, idx) => (
                         <div key={idx} className="relative">
                             <div className="relative rounded-lg overflow-hidden border border-gray-100 dark:border-gray-700 shadow-sm h-28 bg-gray-50 dark:bg-gray-800">
                                 <img src={item.img} alt="" className="w-full h-full object-cover" />
@@ -108,11 +151,11 @@ const VisualInspector = ({ url, violations }) => {
                             </div>
 
                             <div className="mt-3">
-                                <div className="text-[10px] font-black text-gray-800 dark:text-gray-200">{item.name}</div>
+                                <div className="text-[10px] font-black text-gray-800 dark:text-gray-200 truncate">{item.name}</div>
                                 <div className="flex justify-between mt-1 items-center">
-                                    <span className="text-[8px] text-gray-400 font-bold uppercase">Difficulty</span>
+                                    <span className="text-[8px] text-gray-400 font-bold uppercase">{config.type === 'LinkedIn' ? 'Level' : 'Status'}</span>
                                     <span className={`text-[8px] font-black ${hash % 2 === 0 ? 'text-red-500 underline decoration-2 underline-offset-2' : 'text-gray-700 dark:text-gray-400'}`}>
-                                        {(hash + idx) % 2 === 0 ? 'Beginner' : 'Expert'}
+                                        {(hash + idx) % 2 === 0 ? (config.type === 'LinkedIn' ? 'Primary' : 'Active') : (config.type === 'LinkedIn' ? 'Secondary' : 'Pending')}
                                     </span>
                                 </div>
                                 
